@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>QQQ 叠加噪声区检验</title>
-<meta name="claude:search" content="A research review of a strategy that holds QQQ and adds 4x intraday momentum trades (noise-area breakout) in Nasdaq micro futures: the exact trading rules, who chose each rule on which data, out-of-sample results, overfitting tests, and a filterable log of every trade. Laid out like a fund due-diligence memo with tables, a heatmap and one log-scale growth chart against QQQ.">
+<meta name="claude:search" content="A research review of a strategy that holds QQQ and adds 4x intraday momentum trades (noise-area breakout) in Nasdaq micro futures: the exact trading rules, who chose each rule on which data, out-of-sample results, overfitting tests, and a filterable log of every trade. Laid out like a fund due-diligence memo with tables, a heatmap, a log-scale growth chart against QQQ a chart of the strategy with cash set aside for margin against TQQQ, and a year-by-year comparison with holding TQQQ plus the same futures trades.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;600&display=swap" rel="stylesheet">
@@ -88,6 +88,17 @@ button:disabled{opacity:.4;cursor:default}
 pre{background:var(--panel);padding:12px 14px;overflow-x:auto;font-size:13.5px;margin:8px 0 14px}
 code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td,.stack th{border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--mute)}}
+.two.cash{align-items:start}
+.pic{margin:0;background:#fff;border:1px solid var(--rule);padding:8px}
+.pic img{display:block;width:100%;height:auto}
+.pic img[hidden]{display:none}
+.yrs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.yrs button{min-height:36px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.yrs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.yt tr[data-y]{cursor:pointer}
+.yt tr[data-y]:hover th,.yt tr[data-y]:hover td{background:var(--panel)}
+.yt tr.on th,.yt tr.on td{background:var(--redt)}
+.num tr.me th,.num tr.me td{font-weight:600}
 </style>
 </head>
 <body>
@@ -1736,10 +1747,59 @@ date,direction,signal_time,signal_close,upper_bound,lower_bound,vwap,sigma_pct,e
 </div></section>
 
 <section class="band"><div class="wrap">
+<h2>留出保证金后：留 20% 现金就够，年化 +76.3%，回撤 −23%</h2>
+<div class="two cash">
+<div>
+<p>上面的回测假设 100% 资金买 QQQ，期货的保证金和当天的亏损都不占钱。实盘要从净值里留一部分现金，用来付 MNQ 保证金和期货当天的亏损；亏多了就卖一点 QQQ 补回来。</p>
+<p>1 手 MNQ 名义价值约 $53,166（2026-12-08 收盘 26,583 × $2），按 4 倍净值，$25,000 的账户做 2 手。日内保证金每手约 $50–100，只占净值约 1%；但期货当天的亏损也要从现金里付，七年里盘中最差的一刻是净值的 −15.4%（2020-03-19）。所以留 20% 现金就够：收盘后现金低于 15% 就卖 QQQ 补到 20%，高于 30% 就买回 QQQ。七年调了 46 次，盘中现金最低还剩净值的 8.5%，没有一天低于日内保证金。如果按隔夜保证金（每手约 $3,800–4,200，约占净值 32%）算，要留 50%。</p>
+<div class="scroll"><table class="num">
+<thead><tr><th>2020-01 → 2026-12-08</th><th>年化</th><th>最大回撤</th><th>夏普</th><th>盘中现金最低</th><th>$1 万变成</th></tr></thead>
+<tbody>
+<tr><th>QQQ + 4 倍，不留现金</th><td>+82.2%</td><td>−25.0%</td><td>1.60</td><td>—</td><td>$663,717</td></tr>
+<tr><th><b>QQQ + 4 倍，留 20% 现金</b></th><td><b>+76.3%</b></td><td><b>−22.6%</b></td><td><b>1.60</b></td><td>+8.5%</td><td>$528,741</td></tr>
+<tr><th>QQQ + 4 倍，留 50% 现金</th><td>+68.1%</td><td>−20.9%</td><td>1.56</td><td>+34.9%</td><td>$378,810</td></tr>
+<tr><th>TQQQ</th><td>+24.6%</td><td>−81.6%</td><td>0.67</td><td></td><td>$46,502</td></tr>
+<tr><th>QQQ</th><td>+18.0%</td><td>−35.1%</td><td>0.79</td><td></td><td>$31,778</td></tr>
+</tbody></table></div>
+<p class="meta">从 2020 年开始算（TQQQ 从这年起），现金不计利息，所以和上面从 2019-05 起、现金按国债利率计息的数字不完全一样。TQQQ 2020–2025 是 3 倍 QQQ 日收益校准到每年公开的总回报，2026 是估算。保证金数字来自第三方页面，下单前以券商为准。代码：<code>margin_reserve.py</code>。</p>
+</div>
+<figure class="pic"><img src="qqq_4x_cash_reserve.png" alt="Growth of 10,000 dollars, drawdowns and annual returns for QQQ plus 4x noise area with 20% cash, 50% cash and no cash reserve, against TQQQ, QQQ and SPY, January 2020 to December 8, 2026" width="1650" height="2100" loading="lazy"></figure>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>同样最高 5 倍：杠杆加在期货上，比换成 TQQQ 好</h2>
+<div class="two cash">
+<div>
+<p>另一种加杠杆的办法是把 QQQ 换成 TQQQ（3 倍纳指 ETF），期货照样按 2 倍净值做噪声区。这样盘中总仓位是 +5 倍或 +1 倍，最高也是 5 倍，但永远不会净做空，熊市里期货的空单抵不过 TQQQ 的跌幅：2022 年 TQQQ + 2 倍 −67.7%，QQQ + 4 倍 +48.4%。</p>
+<p>同样最高 5 倍，把杠杆加在期货部分，年化、回撤、夏普、最差一天都更好。</p>
+<div class="scroll"><table class="num">
+<thead><tr><th>2020-01 起</th><th>年化</th><th>最大回撤</th><th>夏普</th><th>最差一天</th><th>$1 万变成</th></tr></thead>
+<tbody><tr class="me"><th>QQQ + 4 倍噪声区</th><td>+82.2%</td><td>−25.0%</td><td>1.60</td><td>−14.6%</td><td>$663,717</td></tr><tr><th>TQQQ + 2 倍噪声区</th><td>+58.9%</td><td>−71.4%</td><td>0.98</td><td>−29.4%</td><td>$255,538</td></tr><tr><th>QQQ + 2 倍噪声区</th><td>+48.8%</td><td>−20.1%</td><td>1.46</td><td>−11.1%</td><td>$161,542</td></tr><tr><th>TQQQ</th><td>+24.6%</td><td>−81.6%</td><td>0.67</td><td>−36.0%</td><td>$46,502</td></tr><tr><th>QQQ</th><td>+18.0%</td><td>−35.1%</td><td>0.79</td><td>−12.0%</td><td>$31,778</td></tr><tr><th>SPY</th><td>+13.8%</td><td>−33.7%</td><td>0.75</td><td>−10.9%</td><td>$24,751</td></tr></tbody></table></div>
+<p class="meta">2020-01-02 → 2026-12-08，不扣保证金占用，所以和最上面从 2019-05 起的数字不完全一样。QQQ 和 SPY 用复权收盘价（分红再投资）。本地没有 TQQQ 的日数据：2020–2025 用 3 倍 QQQ 日收益，按每年公开的总回报校准，重建的最大回撤 −81.6%，实际 −81.7%；2026 是估算。代码：<code>noise_overlay.py --lineup tqqq --yearly</code>。</p>
+</div>
+<figure class="pic"><img src="tqqq_plus_noise.png" alt="Growth of 10,000 dollars on a log scale, drawdowns and annual returns for TQQQ plus 2x noise area, QQQ plus 2x and 4x noise area, TQQQ, QQQ and SPY, January 2020 to December 8, 2026" width="1650" height="2100" loading="lazy"></figure>
+</div>
+<h3>按年：每年 1 月 1 日从 $10,000 重新算</h3>
+<div class="two cash">
+<div>
+<p class="meta">点年份或表里的一行，右边换成那一年的图：当年净值、离年内高点的回撤、每月收益。表头的倍数是期货部分的倍数。</p>
+<div class="scroll"><table class="num yt">
+<thead><tr><th>年份</th><th>QQQ<br>+ 4 倍</th><th>TQQQ<br>+ 2 倍</th><th>QQQ<br>+ 2 倍</th><th>TQQQ</th><th>QQQ</th><th>SPY</th></tr></thead>
+<tbody><tr data-y="2020"><th>2020</th><td><b>+143.2%</b></td><td>+184.5%</td><td>+94.1%</td><td>+110.0%</td><td>+48.4%</td><td>+18.3%</td></tr><tr data-y="2021"><th>2021</th><td><b>+59.5%</b></td><td>+107.8%</td><td>+43.9%</td><td>+83.0%</td><td>+27.4%</td><td>+28.7%</td></tr><tr data-y="2022"><th>2022</th><td><b>+48.4%</b></td><td>−67.7%</td><td>+2.9%</td><td>−79.1%</td><td>−32.6%</td><td>−18.2%</td></tr><tr data-y="2023"><th>2023</th><td><b>+165.2%</b></td><td>+291.1%</td><td>+104.3%</td><td>+198.3%</td><td>+54.9%</td><td>+26.2%</td></tr><tr data-y="2024"><th>2024</th><td><b>+94.0%</b></td><td>+100.7%</td><td>+57.4%</td><td>+58.3%</td><td>+25.6%</td><td>+24.9%</td></tr><tr data-y="2025"><th>2025</th><td><b>+57.7%</b></td><td>+55.6%</td><td>+40.7%</td><td>+34.3%</td><td>+20.8%</td><td>+17.7%</td></tr><tr data-y="2026"><th>2026<small>至 12/8</small></th><td><b>+42.1%</b></td><td>+9.5%</td><td>+24.3%</td><td>−8.8%</td><td>+6.1%</td><td>+7.1%</td></tr></tbody></table></div>
+</div>
+<div>
+<div class="yrs" role="group" aria-label="选择年份"><button type="button" data-y="2020">2020</button><button type="button" data-y="2021">2021</button><button type="button" data-y="2022">2022</button><button type="button" data-y="2023">2023</button><button type="button" data-y="2024">2024</button><button type="button" data-y="2025">2025</button><button type="button" data-y="2026">2026</button></div>
+<figure class="pic"><img class="yimg" data-y="2020" src="tqqq_plus_noise_2020.png" alt="2020: growth of 10,000 dollars from January 1, drawdown from the year's high and monthly returns for TQQQ plus 2x noise area, QQQ plus 2x and 4x noise area, TQQQ, QQQ and SPY" width="1650" height="2100" loading="lazy" hidden><img class="yimg" data-y="2021" src="tqqq_plus_noise_2021.png" alt="2021: growth of 10,000 dollars from January 1, drawdown from the year's high and monthly returns for TQQQ plus 2x noise area, QQQ plus 2x and 4x noise area, TQQQ, QQQ and SPY" width="1650" height="2100" loading="lazy" hidden><img class="yimg" data-y="2022" src="tqqq_plus_noise_2022.png" alt="2022: growth of 10,000 dollars from January 1, drawdown from the year's high and monthly returns for TQQQ plus 2x noise area, QQQ plus 2x and 4x noise area, TQQQ, QQQ and SPY" width="1650" height="2100" loading="lazy" hidden><img class="yimg" data-y="2023" src="tqqq_plus_noise_2023.png" alt="2023: growth of 10,000 dollars from January 1, drawdown from the year's high and monthly returns for TQQQ plus 2x noise area, QQQ plus 2x and 4x noise area, TQQQ, QQQ and SPY" width="1650" height="2100" loading="lazy" hidden><img class="yimg" data-y="2024" src="tqqq_plus_noise_2024.png" alt="2024: growth of 10,000 dollars from January 1, drawdown from the year's high and monthly returns for TQQQ plus 2x noise area, QQQ plus 2x and 4x noise area, TQQQ, QQQ and SPY" width="1650" height="2100" loading="lazy" hidden><img class="yimg" data-y="2025" src="tqqq_plus_noise_2025.png" alt="2025: growth of 10,000 dollars from January 1, drawdown from the year's high and monthly returns for TQQQ plus 2x noise area, QQQ plus 2x and 4x noise area, TQQQ, QQQ and SPY" width="1650" height="2100" loading="lazy" hidden><img class="yimg" data-y="2026" src="tqqq_plus_noise_2026.png" alt="2026: growth of 10,000 dollars from January 1, drawdown from the year's high and monthly returns for TQQQ plus 2x noise area, QQQ plus 2x and 4x noise area, TQQQ, QQQ and SPY" width="1650" height="2100" loading="lazy"></figure>
+</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
 <h2>还不能下结论的地方</h2>
 <ul class="warn">
 <li><b>样本外比之前弱。</b>QQQ + 4 倍样本外年化 +62.2%，之前是 +83.3%。期货部分的信号夏普从 1.42 降到 1.01，95% 区间 0.02 到 1.81，t 值 1.64。样本外里叠加夏普比 QQQ 高 0.47，但区间含 0。期货部分单独净值在 2025-04-28 到 2026-11-04 之间有 389 个交易日没创新高。</li>
-<li><b>杠杆和保证金。</b>盘中总仓位最高 5 倍。4 倍期货部分单独最大回撤 −30%，最差一天 −15.2%（2020-03-19）。回测假设 100% 资金买 QQQ，期货账户的保证金不另占资金；实际要留现金。如果留 20% 现金（按短期国债利率计息），全期年化从 +75.7% 降到 +71.3%，样本外 +58.6%。追加保证金或强平的风险回测里没算。</li>
+<li><b>杠杆和保证金。</b>盘中总仓位最高 5 倍。4 倍期货部分单独最大回撤 −30%，最差一天 −15.2%（2020-03-19）。回测假设 100% 资金买 QQQ，期货账户的保证金不另占资金；实际要留现金。如果留 20% 现金（按短期国债利率计息），全期年化从 +75.7% 降到 +71.3%，样本外 +58.6%。按 4 倍、留 20% 现金逐日模拟，盘中现金最低还剩净值的 8.5%，没有一天低于日内保证金（见上一节）；但这只是过去七年，更极端的行情仍可能被追加保证金。</li>
 <li><b>收益集中在少数日子。</b>最好的 10 天贡献了 44% 的对数收益。期货部分单独去掉最好 5 天年化 +8.2%，10 天 +6.2%，20 天 +3.2%；整个组合去掉这 10 天，全期年化从 +75.7% 降到 +46.9%。这是趋势策略的本性：大部分交易很快被止损，少数拿到收盘的赚大钱。错过几个大行情日，一年就白做。</li>
 <li><b>选择偏差。</b>我们在 MNQ 上试了 4 类策略只留下这一个。Deflated Sharpe 部分扣掉了这一点，但扣不干净。</li>
 <li><b>成交假设。</b>下一根 1 分钟 K 线开盘价成交加 1 跳滑点，没有算大资金的冲击成本（1–2 手可以忽略）。连续合约换月日不交易。</li>
@@ -1891,6 +1951,19 @@ Promise.resolve(document.getElementById('trades-csv').textContent.trim()).then(t
   [...new Set(rows.map(t => t.date.slice(0, 4)))].forEach(y => { const o = document.createElement('option'); o.value = y; o.textContent = y; sel('fy').appendChild(o); });
   render();
 }).catch(() => { sel('sum').textContent = '交易记录没有读取成功，请刷新页面。'; });
+}
+</script>
+<script>
+{
+const bs = [...document.querySelectorAll('.yrs button')], ims = [...document.querySelectorAll('img.yimg')], rs = [...document.querySelectorAll('.yt tr[data-y]')];
+const pick = y => {
+  bs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.y === y)));
+  ims.forEach(i => { i.hidden = i.dataset.y !== y; });
+  rs.forEach(r => r.classList.toggle('on', r.dataset.y === y));
+};
+bs.forEach(b => b.addEventListener('click', () => pick(b.dataset.y)));
+rs.forEach(r => r.addEventListener('click', () => pick(r.dataset.y)));
+pick('2026');
 }
 </script>
 
